@@ -22,17 +22,14 @@ export default function Home() {
 
       const formData = new FormData();
 
-      if (file) {
-        formData.append("pdf", file);
-      } else if (pdfUrl) {
+      if (pdfFile) {
+        formData.append("pdf", pdfFile);
+      } 
+	if (pdfUrl) {
         formData.append("pdf_url", pdfUrl);
-      } else {
-        alert("Please provide a PDF URL or upload a file.");
-        setLoading(false);
-        return;
-      }
+      } 
 
-      const res = await fetch(`${BASE_URL}/parse`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/parse`, {
         method: "POST",
         body: formData,
       });
