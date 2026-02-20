@@ -4,6 +4,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 export async function parsePdf({ pdfUrl, file }) {
   let res;
 
+  // If file is provided → use FormData
   if (file) {
     const formData = new FormData();
     formData.append("pdf", file);
@@ -12,7 +13,10 @@ export async function parsePdf({ pdfUrl, file }) {
       method: "POST",
       body: formData,
     });
-  } else {
+  }
+
+  // If URL provided → send JSON
+  else if (pdfUrl) {
     res = await fetch(`${BASE_URL}/parse`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -20,7 +24,15 @@ export async function parsePdf({ pdfUrl, file }) {
     });
   }
 
-  if (!res.ok) throw new Error("Parse failed");
+  else {
+    throw new Error("No file or URL provided");
+  }
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+
   return res.json();
 }
 

@@ -16,39 +16,47 @@ export default function Home() {
   // PARSE (URL or FILE)
   // =========================
 
-  const handleParse = async () => {
-    try {
-      setLoading(true);
+const handleParse = async () => {
+  try {
+    setLoading(true);
 
-      const formData = new FormData();
-
-      if (pdfFile) {
-        formData.append("pdf", pdfFile);
-      } 
-	if (pdfUrl) {
-        formData.append("pdf_url", pdfUrl);
-      } 
-
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/parse`, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-
-      if (!data.ok) {
-        alert(data.error || "Parse failed");
-        setLoading(false);
-        return;
-      }
-
-      setJobId(data.job_id);
+    if (!file && !pdfUrl) {
+      alert("Please provide a PDF URL or upload a file.");
       setLoading(false);
-    } catch (err) {
-      alert("Parse error");
-      setLoading(false);
+      return;
     }
-  };
+
+    const formData = new FormData();
+
+    if (file) {
+      formData.append("pdf", file);
+    }
+
+    if (pdfUrl) {
+      formData.append("pdf_url", pdfUrl);
+    }
+
+    const res = await fetch(`${BASE_URL}/parse`, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+      alert(data.error || "Parse failed");
+      setLoading(false);
+      return;
+    }
+
+    setJobId(data.job_id);
+    setLoading(false);
+
+  } catch (err) {
+    alert("Parse error");
+    setLoading(false);
+  }
+};
 
   // =========================
   // GENERATE AUDIO
